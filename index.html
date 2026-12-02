@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://image.tmdb.org https://static.aniwaves.tv; media-src reaper-media: blob:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Reaper Flix</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="ui.js"></script>
+  <script defer src="catalog-ui.js"></script>
+  <script defer src="intro-title.js"></script>
+  <script defer src="player-ui.js"></script>
+</head>
+<body>
+  <header class="titlebar"><span class="titlebar-dot" aria-hidden="true"></span> Reaper Flix</header>
+  <div class="app">
+    <aside class="rail" aria-label="Reaper Flix">
+      <div class="brand" aria-hidden="true"><span class="mark">R</span><span>REAPER<span>FLIX</span></span></div>
+      <nav class="navigation" aria-label="Main navigation">
+        <p class="nav-label">Database</p>
+        <button class="nav-button" data-page="movie" aria-current="page"><span aria-hidden="true">▣</span> Movies</button>
+        <button class="nav-button" data-page="tv"><span aria-hidden="true">▤</span> TV Shows</button>
+        <button class="nav-button" data-page="anime"><span aria-hidden="true">◇</span> Anime</button>
+        <button class="nav-button" data-page="library"><span aria-hidden="true">▶</span> Library</button>
+        <p class="nav-label tools-label">Tools</p>
+        <button class="nav-button" data-page="transfers"><span aria-hidden="true">↓</span> Downloads <span id="transfer-count" class="nav-count" hidden></span></button>
+        <button class="nav-button" data-page="media"><span aria-hidden="true">↗</span> Direct link</button>
+      </nav>
+      <div class="rail-bottom">
+        <div class="queue-summary">
+          <div class="queue-heading"><span class="indicator" id="queue-light" aria-hidden="true"></span><span>Download queue</span><b id="queue-count">0</b></div>
+          <div id="queue-items"></div>
+        </div>
+        <button id="folder" class="button folder-button">Open downloads folder <span aria-hidden="true">↗</span></button>
+      </div>
+    </aside>
+    <main id="workspace">
+      <div id="notice" class="notice" role="alert" hidden></div>
+      <section id="download-setup" class="download-settings download-setup" aria-labelledby="setup-heading" hidden>
+        <h2 id="setup-heading">Download setup</h2>
+        <p id="setup-status" role="status"></p>
+        <progress id="setup-progress" max="100" aria-label="FFmpeg download progress" hidden></progress>
+        <button id="install-ffmpeg" type="button" class="button primary">Install FFmpeg</button>
+      </section>
+      <section id="catalog-pane" class="pane">
+        <div class="catalog-header">
+          <h1 id="catalog-heading">Movies</h1>
+          <form id="catalog-form">
+            <div class="address">
+              <span aria-hidden="true" class="prompt">&gt;_</span>
+              <input id="query" type="search" aria-label="Title" placeholder="Search the database" maxlength="120" autocomplete="off">
+              <button type="submit" class="button primary">Search</button>
+            </div>
+          </form>
+        </div>
+        <p id="catalog-status" class="status" role="status"></p>
+        <section id="catalog-results" aria-label="Titles"></section>
+      </section>
+      <section id="download-pane" class="pane" hidden>
+        <h1>Downloads</h1>
+        <div class="download-settings">
+          <label><input type="checkbox" id="fast-save" aria-describedby="fast-save-info" disabled> Fast Save</label>
+          <p id="fast-save-info">Uses direct MP4 transfers and supported hardware encoding when available. Every new video keeps the Reaper Flix intro.</p>
+        </div>
+        <div class="download-settings">
+          <label for="parallel-segments">Parallel segments</label>
+          <select id="parallel-segments" aria-describedby="parallel-segments-warning" disabled>
+            <option value="2">2 at a time (default)</option>
+            <option value="6">6 at a time</option>
+          </select>
+          <p id="parallel-segments-warning">6 at a time can trigger server rate limits. Applies to new downloads on supported streams.</p>
+        </div>
+        <div class="console">
+          <div class="console-header"><span class="indicator console-light" aria-hidden="true"></span><h2>Transfer log</h2><span class="console-mode">FFmpeg</span></div>
+          <div id="transfers"></div>
+        </div>
+      </section>
+      <section id="library-pane" class="pane" hidden>
+        <div class="catalog-header">
+          <h1>Library</h1>
+          <div class="library-filter">
+            <input type="search" id="library-search" aria-label="Search downloads" placeholder="Search downloads">
+            <select id="library-category" aria-label="Library category">
+              <option value="all">All titles</option>
+              <option value="movie">Films</option>
+              <option value="tv">TV Shows</option>
+              <option value="anime">Anime</option>
+              <option value="continue">Continue Watching</option>
+            </select>
+          </div>
+        </div>
+        <div id="library-items"></div>
+      </section>
+      <section id="player-pane" class="pane" hidden>
+        <div class="player-heading">
+          <button type="button" id="player-back" class="button quiet">← Library</button>
+          <span class="player-brand">REAPER<span>FLIX</span></span>
+          <button type="button" id="player-restart" class="button quiet">Restart</button>
+        </div>
+        <h1 id="player-title">Reaper Flix player</h1>
+        <p id="player-episode" class="player-episode" hidden></p>
+        <div id="player-surface" class="player-surface">
+          <video id="player-video" preload="metadata" playsinline aria-label="Reaper Flix player"></video>
+          <div id="preview-intro-title" aria-hidden="true" hidden></div>
+          <div class="player-controls">
+            <input id="player-seek" class="player-seek" type="range" min="0" max="1" step=".1" value="0" aria-label="Seek" disabled>
+            <div class="player-toolbar">
+              <button type="button" id="player-toggle" class="button quiet">Play</button>
+              <button type="button" id="player-rewind" class="button quiet" aria-label="Back 10 seconds">−10s</button>
+              <button type="button" id="player-forward" class="button quiet" aria-label="Forward 10 seconds">+10s</button>
+              <button type="button" id="player-skip-intro" class="button quiet" hidden>Skip intro</button>
+              <button type="button" id="player-next" class="button quiet" hidden>Next Episode →</button>
+              <span id="player-time" class="player-time">0:00 / 0:00</span>
+              <label class="player-volume" for="player-volume">Volume</label>
+              <input id="player-volume" type="range" min="0" max="1" step=".05" value="1" aria-label="Volume">
+              <button type="button" id="player-fullscreen" class="button quiet">Fullscreen</button>
+            </div>
+          </div>
+        </div>
+        <div class="player-footer">
+          <span id="player-status" class="status" role="status"></span>
+        </div>
+      </section>
+      <section id="direct-pane" class="pane" hidden>
+        <h1>Direct link</h1>
+        <form id="source-form">
+          <label for="address">Video or page URL</label>
+          <div class="address">
+            <span aria-hidden="true" class="prompt">&gt;_</span>
+            <input id="address" type="url" placeholder="https://example.com/video" autocomplete="off" spellcheck="false" required>
+            <button type="submit" class="button primary">Find media</button>
+          </div>
+          <p id="source-status" class="status" role="status"></p>
+        </form>
+        <div id="media"></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

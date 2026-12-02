@@ -1,0 +1,52 @@
+{
+  "appId": "com.reaperflix.desktop",
+  "productName": "Reaper Flix",
+  "electronVersion": "45.5.0",
+  "directories": {
+    "output": "portable-output"
+  },
+  "asar": true,
+  "npmRebuild": false,
+  "electronDist": "node_modules/electron/dist",
+  "files": [
+    "*.js",
+    "index.html",
+    "style.css",
+    "package.json"
+  ],
+  "extraResources": [
+    {
+      "from": "node_modules/ffmpeg-static",
+      "to": "ffmpeg",
+      "filter": [
+        "ffmpeg.exe",
+        "ffmpeg.exe.README",
+        "ffmpeg.exe.LICENSE"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "intro",
+      "filter": [
+        "intro.mp4"
+      ]
+    }
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "portable",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "signAndEditExecutable": false
+  },
+  "portable": {
+    "artifactName": "Reaper Flix.exe",
+    "requestExecutionLevel": "user",
+    "unpackDirName": true
+  },
+  "compression": "normal"
+}
