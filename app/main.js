@@ -123,12 +123,9 @@ function fileName(value) {
   return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(name) ? name + '_' : name || 'video';
 }
 
+const storage = require('./storage');
 function folder() {
-  const launcher = process.env.PORTABLE_EXECUTABLE_DIR;
-  const root = app.isPackaged
-    ? (launcher && path.isAbsolute(launcher) ? launcher : path.dirname(app.getPath('exe')))
-    : (process.env.REAPER_FLIX_HOME || path.dirname(__dirname));
-  return path.join(root, 'Downloads');
+  return storage.downloadFolder(app);
 }
 
 function preferenceFile(name) {
@@ -185,7 +182,7 @@ function queue(destination, produce, libraryMetadata, retry, openingTitle) {
   transfers.set(transfer.id, transfer);
   publish();
   const report = (fraction, telemetry) => {
-    if (fraction !== null) transfer.progress = Math.max(transfer.progress || 0, fraction);
+    if (fraction !== null) transfer.progress = Math.min(0.99, Math.max(transfer.progress || 0, fraction));
     if (telemetry) transfer.telemetry = telemetry;
     publish();
   };
@@ -518,6 +515,11 @@ if (primaryInstance) app.whenReady().then(() => {
   animeNetwork = session.fromPartition('reaper-flix-anime-list');
   playback.configure(animeNetwork);
   library = createLibrary(folder());
+  try {
+    storage.restore(library, process.env.PORTABLE_EXECUTABLE_DIR, transfers);
+  } catch (error) {
+    dialog.showErrorBox('Reaper Flix', 'Could not load your saved videos. Check ' + folder() + '\n' + error.message);
+  }
   ffmpegSetup = initializeFfmpeg((...args) => net.fetch(...args), publish);
   const readPreference = (name) => {
     try { return readFileSync(preferenceFile(name), 'utf8').trim(); }
@@ -541,6 +543,9 @@ if (primaryInstance) app.whenReady().then(() => {
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#100b0e', symbolColor: '#ddd0d4', height: 36 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, devTools: !app.isPackaged },
+  });
+  window.on('close', event => {
+    if (!closing && !storage.allowClose(transfers, dialog, window)) event.preventDefault();
   });
   window.removeMenu();
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -614,6 +619,10 @@ if (primaryInstance) app.whenReady().then(() => {
 app.on('window-all-closed', () => app.quit());
 app.on('before-quit', (event) => {
   if (closing) return;
+  if (window && !window.isDestroyed() && !storage.allowClose(transfers, dialog, window)) {
+    event.preventDefault();
+    return;
+  }
   closing = true;
   pendingScan?.abort();
   const setupJob = ffmpegSetup?.stop();

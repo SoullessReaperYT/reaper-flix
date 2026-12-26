@@ -1,15 +1,1 @@
-node_modules/
-portable-output/
-Downloads/
-data/
-.env
-.env.*
-*.log
-*.exe
-*.zip
-*.asar
-*.part
-*.tmp
-intro-picture.mp4
-intro-score.wav
-__pycache__/
+/target/

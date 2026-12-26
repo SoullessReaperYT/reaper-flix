@@ -156,7 +156,7 @@ function transfer(item) {
       }
       add('Show file', 'reveal');
     }
-    add('Dismiss', 'remove');
+    add(item.status === "complete" ? "Hide for now" : "Dismiss", 'remove');
   }
   row.append(tag, info, actions);
   return row;
@@ -167,7 +167,7 @@ function updateTransfers(transfers) {
   if (signature === lastTransfers) return;
   lastTransfers = signature;
   const focus = transferList.contains(document.activeElement) ? document.activeElement.dataset.key : null;
-  const rows = transfers.length ? transfers.map(transfer) : [element('p', 'empty', 'No downloads in this session.')];
+  const rows = transfers.length ? transfers.map(transfer) : [element('p', 'empty', 'No downloads yet.')];
   transferList.replaceChildren(...rows);
   if (focus) Array.from(transferList.querySelectorAll('button')).find((node) => node.dataset.key === focus)?.focus();
   const active = transfers.filter((item) => item.status === 'active' || item.status === 'queued');
